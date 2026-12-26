@@ -4,7 +4,7 @@ A clean, single-file daily focus and habit tracker that runs directly in the bro
 
 ## Live Demo
 Enable GitHub Pages (`Settings → Pages → main /root`) and access it at:
-`https://<your-username>.github.io/focus-habit-dashboard/`
+`https://<dharnidharrewar1>.github.io/focus-habit-dashboard/`
 
 ## How to Run Locally
 Download `index.html` and open it in any modern web browser.
