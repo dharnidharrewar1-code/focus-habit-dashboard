@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Focus & Habit Tracker</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 680px; margin: 2rem auto; padding: 0 1rem; }
+    .row { display: flex; gap: 8px; margin-bottom: 12px; }
+    input, button { padding: 10px 12px; font-size: 15px; }
+    input { flex: 1; }
+    ul { list-style: none; padding: 0; }
+    li { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #e5e7eb; }
+    .done { text-decoration: line-through; color: #6b7280; }
+  </style>
+</head>
+<body>
+  <h1>Daily Focus & Habits</h1>
+  <div class="row">
+    <input id="taskInput" placeholder="Add a habit or study block..." />
+    <button id="addBtn">Add</button>
+  </div>
+  <ul id="list"></ul>
+
+  <script>
+    const KEY = "gh_habits_v1";
+    const list = document.getElementById("list");
+    const input = document.getElementById("taskInput");
+    let items = JSON.parse(localStorage.getItem(KEY) || "[]");
+
+    const save = () => localStorage.setItem(KEY, JSON.stringify(items));
+    function render() {
+      list.innerHTML = "";
+      items.forEach((it, i) => {
+        const li = document.createElement("li");
+        const span = document.createElement("span");
+        span.textContent = it.text;
+        if (it.done) span.className = "done";
+        span.onclick = () => { items[i].done = !items[i].done; save(); render(); };
+        const del = document.createElement("button");
+        del.textContent = "×";
+        del.onclick = () => { items.splice(i, 1); save(); render(); };
+        li.append(span, del);
+        list.appendChild(li);
+      });
+    }
+    document.getElementById("addBtn").onclick = () => {
+      const text = input.value.trim();
+      if (!text) return;
+      items.push({ text, done: false });
+      input.value = ""; save(); render();
+    };
+    render();
+  </script>
+</body>
+</html>
