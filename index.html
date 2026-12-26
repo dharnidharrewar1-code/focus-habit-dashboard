@@ -3,54 +3,383 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Focus & Habit Tracker</title>
+  <title>Focus & Habit Dashboard</title>
   <style>
-    body { font-family: system-ui, sans-serif; max-width: 680px; margin: 2rem auto; padding: 0 1rem; }
-    .row { display: flex; gap: 8px; margin-bottom: 12px; }
-    input, button { padding: 10px 12px; font-size: 15px; }
-    input { flex: 1; }
-    ul { list-style: none; padding: 0; }
-    li { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #e5e7eb; }
-    .done { text-decoration: line-through; color: #6b7280; }
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --accent: #2563eb;
+      --accent-soft: #dbeafe;
+      --done: #16a34a;
+      --danger: #ef4444;
+    }
+    [data-theme="dark"] {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: #334155;
+      --accent: #3b82f6;
+      --accent-soft: #1e3a8a;
+      --done: #22c55e;
+      --danger: #f87171;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: 20px 14px 48px;
+      line-height: 1.5;
+    }
+    .container { max-width: 780px; margin: 0 auto; }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+      gap: 12px;
+    }
+    header h1 { margin: 0; font-size: 1.5rem; }
+    .sub { color: var(--muted); font-size: 0.9rem; margin-top: 2px; }
+    .btn {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      font-weight: 500;
+    }
+    .btn:hover { opacity: 0.92; }
+    .btn-ghost {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-danger { background: transparent; color: var(--danger); border: 1px solid var(--border); }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .stat-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+    .stat-label { font-size: 0.8rem; color: var(--muted); }
+    .stat-value { font-size: 1.35rem; font-weight: 700; margin-top: 2px; }
+    .progress-wrap {
+      background: var(--border);
+      height: 10px;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 10px;
+    }
+    .progress-fill {
+      background: var(--done);
+      height: 100%;
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+    .timer-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .timer-display { font-size: 2rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; }
+    input, select {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.95rem;
+    }
+    input { flex: 1; min-width: 180px; }
+    .habit-list { list-style: none; padding: 0; margin: 14px 0 0; }
+    .habit-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .habit-item:last-child { border-bottom: none; }
+    .habit-left { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 200px; }
+    .habit-title { cursor: pointer; font-weight: 500; }
+    .habit-title.done { text-decoration: line-through; color: var(--muted); }
+    .badge {
+      font-size: 0.72rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .days-grid { display: flex; gap: 4px; align-items: center; }
+    .day-dot {
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--muted);
+      font-size: 0.72rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      user-select: none;
+    }
+    .day-dot.active { background: var(--done); color: #fff; border-color: var(--done); font-weight: 600; }
+    .toolbar { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; gap: 8px; flex-wrap: wrap; }
+    .empty { color: var(--muted); text-align: center; padding: 18px 0; font-size: 0.92rem; }
   </style>
 </head>
 <body>
-  <h1>Daily Focus & Habits</h1>
-  <div class="row">
-    <input id="taskInput" placeholder="Add a habit or study block..." />
-    <button id="addBtn">Add</button>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Focus & Habit Dashboard</h1>
+        <div class="sub" id="todayDate"></div>
+      </div>
+      <button class="btn btn-ghost" id="themeBtn">Dark Mode</button>
+    </header>
+
+    <div class="stats">
+      <div class="stat-box">
+        <div class="stat-label">Total Habits</div>
+        <div class="stat-value" id="statTotal">0</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Completed Today</div>
+        <div class="stat-value" id="statDone">0</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Today's Progress</div>
+        <div class="stat-value" id="statPct">0%</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="timer-row">
+        <div>
+          <div class="stat-label">Pomodoro Focus Timer</div>
+          <div class="timer-display" id="timerDisplay">25:00</div>
+        </div>
+        <div class="row">
+          <button class="btn" id="startTimerBtn">Start</button>
+          <button class="btn btn-ghost" id="resetTimerBtn">Reset</button>
+        </div>
+      </div>
+      <div class="progress-wrap"><div class="progress-fill" id="progressBar"></div></div>
+    </div>
+
+    <div class="card">
+      <div class="row">
+        <input id="taskInput" placeholder="Add a habit (e.g., Electrician theory 1 hr)..." />
+        <select id="catInput">
+          <option value="Study">Study</option>
+          <option value="Coding">Coding</option>
+          <option value="Health">Health</option>
+          <option value="Routine">Routine</option>
+        </select>
+        <button class="btn" id="addBtn">Add Habit</button>
+      </div>
+
+      <ul class="habit-list" id="list"></ul>
+      <div class="empty" id="emptyMsg">No habits added yet. Add your first habit above.</div>
+
+      <div class="toolbar">
+        <span class="sub">Click habit name for today, or M–S boxes for the 7-day grid.</span>
+        <button class="btn btn-danger" id="clearDoneBtn">Clear Completed Today</button>
+      </div>
+    </div>
   </div>
-  <ul id="list"></ul>
 
   <script>
-    const KEY = "gh_habits_v1";
-    const list = document.getElementById("list");
-    const input = document.getElementById("taskInput");
-    let items = JSON.parse(localStorage.getItem(KEY) || "[]");
+    const KEY = "gh_habits_pro_v2";
+    const THEME_KEY = "gh_habits_theme";
+    const DAYS = ["M", "T", "W", "T", "F", "S", "S"];
 
-    const save = () => localStorage.setItem(KEY, JSON.stringify(items));
-    function render() {
-      list.innerHTML = "";
-      items.forEach((it, i) => {
-        const li = document.createElement("li");
-        const span = document.createElement("span");
-        span.textContent = it.text;
-        if (it.done) span.className = "done";
-        span.onclick = () => { items[i].done = !items[i].done; save(); render(); };
-        const del = document.createElement("button");
-        del.textContent = "×";
-        del.onclick = () => { items.splice(i, 1); save(); render(); };
-        li.append(span, del);
-        list.appendChild(li);
-      });
+    const listEl = document.getElementById("list");
+    const emptyMsg = document.getElementById("emptyMsg");
+    const inputEl = document.getElementById("taskInput");
+    const catEl = document.getElementById("catInput");
+    const statTotal = document.getElementById("statTotal");
+    const statDone = document.getElementById("statDone");
+    const statPct = document.getElementById("statPct");
+    const progressBar = document.getElementById("progressBar");
+    const themeBtn = document.getElementById("themeBtn");
+
+    document.getElementById("todayDate").textContent = new Date().toLocaleDateString("en-IN", {
+      weekday: "long", year: "numeric", month: "long", day: "numeric"
+    });
+
+    // Theme handling
+    let theme = localStorage.getItem(THEME_KEY) || "light";
+    function applyTheme() {
+      document.documentElement.setAttribute("data-theme", theme);
+      themeBtn.textContent = theme === "dark" ? "Light Mode" : "Dark Mode";
     }
-    document.getElementById("addBtn").onclick = () => {
-      const text = input.value.trim();
+    themeBtn.onclick = () => {
+      theme = theme === "dark" ? "light" : "dark";
+      localStorage.setItem(THEME_KEY, theme);
+      applyTheme();
+    };
+    applyTheme();
+
+    // Habits state
+    let items = JSON.parse(localStorage.getItem(KEY) || "[]");
+    const save = () => localStorage.setItem(KEY, JSON.stringify(items));
+
+    function render() {
+      listEl.innerHTML = "";
+      emptyMsg.style.display = items.length ? "none" : "block";
+
+      let doneCount = 0;
+      items.forEach((it, idx) => {
+        if (it.done) doneCount++;
+        const li = document.createElement("li");
+        li.className = "habit-item";
+
+        const left = document.createElement("div");
+        left.className = "habit-left";
+
+        const cb = document.createElement("input");
+        cb.type = "checkbox";
+        cb.checked = !!it.done;
+        cb.onchange = () => { items[idx].done = cb.checked; save(); render(); };
+
+        const title = document.createElement("span");
+        title.className = "habit-title" + (it.done ? " done" : "");
+        title.textContent = it.text;
+        title.onclick = () => { items[idx].done = !items[idx].done; save(); render(); };
+
+        const badge = document.createElement("span");
+        badge.className = "badge";
+        badge.textContent = it.cat || "General";
+
+        left.append(cb, title, badge);
+
+        const right = document.createElement("div");
+        right.className = "days-grid";
+
+        const daysArr = Array.isArray(it.days) && it.days.length === 7 ? it.days : [0,0,0,0,0,0,0];
+        DAYS.forEach((d, dIdx) => {
+          const box = document.createElement("div");
+          box.className = "day-dot" + (daysArr[dIdx] ? " active" : "");
+          box.textContent = d;
+          box.title = "Toggle day " + (dIdx + 1);
+          box.onclick = () => {
+            if (!Array.isArray(items[idx].days)) items[idx].days = [0,0,0,0,0,0,0];
+            items[idx].days[dIdx] = items[idx].days[dIdx] ? 0 : 1;
+            save();
+            render();
+          };
+          right.appendChild(box);
+        });
+
+        const del = document.createElement("button");
+        del.className = "btn btn-danger";
+        del.style.padding = "4px 9px";
+        del.style.marginLeft = "6px";
+        del.textContent = "×";
+        del.onclick = () => { items.splice(idx, 1); save(); render(); };
+        right.appendChild(del);
+
+        li.append(left, right);
+        listEl.appendChild(li);
+      });
+
+      const total = items.length;
+      const pct = total ? Math.round((doneCount / total) * 100) : 0;
+      statTotal.textContent = total;
+      statDone.textContent = doneCount;
+      statPct.textContent = pct + "%";
+      progressBar.style.width = pct + "%";
+    }
+
+    function addHabit() {
+      const text = inputEl.value.trim();
       if (!text) return;
-      items.push({ text, done: false });
-      input.value = ""; save(); render();
+      items.push({ text, cat: catEl.value, done: false, days: [0,0,0,0,0,0,0] });
+      inputEl.value = "";
+      save();
+      render();
+    }
+
+    document.getElementById("addBtn").onclick = addHabit;
+    inputEl.addEventListener("keydown", (e) => { if (e.key === "Enter") addHabit(); });
+    document.getElementById("clearDoneBtn").onclick = () => {
+      items = items.filter((it) => !it.done);
+      save();
+      render();
     };
     render();
+
+    // Pomodoro timer (25 min)
+    let timerSeconds = 25 * 60;
+    let timerId = null;
+    const timerDisplay = document.getElementById("timerDisplay");
+    const startTimerBtn = document.getElementById("startTimerBtn");
+
+    function updateTimerUI() {
+      const m = String(Math.floor(timerSeconds / 60)).padStart(2, "0");
+      const s = String(timerSeconds % 60).padStart(2, "0");
+      timerDisplay.textContent = `${m}:${s}`;
+    }
+
+    startTimerBtn.onclick = () => {
+      if (timerId) {
+        clearInterval(timerId);
+        timerId = null;
+        startTimerBtn.textContent = "Start";
+        return;
+      }
+      startTimerBtn.textContent = "Pause";
+      timerId = setInterval(() => {
+        if (timerSeconds > 0) {
+          timerSeconds--;
+          updateTimerUI();
+        } else {
+          clearInterval(timerId);
+          timerId = null;
+          startTimerBtn.textContent = "Start";
+          alert("Focus session complete! Take a 5-minute break.");
+        }
+      }, 1000);
+    };
+
+    document.getElementById("resetTimerBtn").onclick = () => {
+      clearInterval(timerId);
+      timerId = null;
+      timerSeconds = 25 * 60;
+      startTimerBtn.textContent = "Start";
+      updateTimerUI();
+    };
+    updateTimerUI();
   </script>
 </body>
 </html>
