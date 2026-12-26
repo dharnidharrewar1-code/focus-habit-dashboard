@@ -1,0 +1,41 @@
+# Environment variables & secrets (Never commit these)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets.json
+
+# Operating System files (Windows & macOS)
+Thumbs.db
+desktop.ini
+$RECYCLE.BIN/
+.DS_Store
+
+# Editors & IDEs
+.vscode/
+!.vscode/extensions.json
+.idea/
+*.swp
+*.swo
+
+# Logs & temporary files
+*.log
+npm-debug.log*
+yarn-error.log*
+tmp/
+temp/
+*.bak
+
+# Dependencies & build outputs (JS / Node / Python)
+node_modules/
+dist/
+build/
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Local AI / agent scratch files
+.codex-cache/
+.agent-tmp/
